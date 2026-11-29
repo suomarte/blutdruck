@@ -30,7 +30,9 @@ li + li { margin-top: .75rem; }
 .button-primary { color: white; background: #125b91; }
 .button-primary:hover { background: #0c466f; }
 .button-quiet { color: #164b73; background: transparent; padding: .55rem .75rem; }
-.voice-button { display: inline-flex; align-items: center; gap: .55rem; color: white; background: #125b91; }
+.measurement-actions { display: flex; align-items: center; gap: .75rem; margin-top: 1.5rem; }
+.measurement-actions .button-primary { flex: 1; }
+.voice-button { display: inline-flex; flex: 0 0 2.75rem; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; padding: .65rem; color: white; background: #125b91; }
 .voice-button:hover { background: #0c466f; }
 .voice-button:disabled { cursor: wait; opacity: .7; }
 .microphone-icon { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
@@ -42,8 +44,7 @@ li + li { margin-top: .75rem; }
 .timer { margin: 2rem auto 1rem; color: #125b91; font-variant-numeric: tabular-nums; font-size: clamp(3.5rem, 15vw, 6rem); font-weight: 800; line-height: 1; }
 .timer-hint, .muted { color: #5a6677; font-size: .95rem; }
 .field-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1.5rem 0; }
-.voice-input { margin: 0 0 1.5rem; padding: 1rem; border: 1px solid #d6dfeb; border-radius: .5rem; background: #f7faff; }
-.voice-input p { margin: .6rem 0 0; }
+.voice-status { margin-top: .6rem; }
 .voice-transcript { color: #164b73; font-size: .95rem; }
 label { display: grid; gap: .45rem; font-weight: 700; }
 label span { color: #5a6677; font-weight: 400; }
@@ -84,8 +85,7 @@ summary { cursor: pointer; font-weight: 700; }
   .panel { padding: 1rem; }
   .timer { margin: 1.25rem auto .75rem; font-size: clamp(3.25rem, 18vw, 5rem); }
   .field-grid { gap: .75rem; margin: 1rem 0; }
-  .voice-input { margin-bottom: 1rem; padding: .75rem; }
-  .voice-button { width: 100%; justify-content: center; }
+  .measurement-actions { gap: .5rem; margin-top: 1rem; }
   fieldset { margin: 1rem 0; padding: .75rem; }
   table { margin-block: 1rem; font-size: .85rem; }
   th, td { padding: .5rem .25rem; }

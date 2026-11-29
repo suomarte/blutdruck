@@ -546,20 +546,20 @@ function renderMeasurement(): string {
             <input id="diastolic" name="diastolic" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="z. B. 80" value="${escapeHtml(measurementDraft.diastolic)}" required />
           </label>
         </div>
-        <div class="voice-input">
-          <button class="button voice-button" data-action="voice-input" type="button" aria-label="${voiceButtonLabel}" ${voiceBusy ? "disabled" : ""}>
+        <div class="measurement-actions">
+          <button class="button voice-button" data-action="voice-input" type="button" aria-label="${voiceButtonLabel}" title="${voiceButtonLabel}" ${voiceBusy ? "disabled" : ""}>
             <svg class="microphone-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false">
               <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z" />
               <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
             </svg>
-            <span>${voiceButtonLabel}</span>
+            <span class="sr-only">${voiceButtonLabel}</span>
           </button>
-          ${voiceMessage ? `<p class="muted" aria-live="polite">${escapeHtml(voiceMessage)}</p>` : ""}
-          ${voiceTranscript ? `<p class="voice-transcript">Erkannt: „${escapeHtml(voiceTranscript)}“</p>` : ""}
-          ${voiceError ? `<p class="error" role="alert">${escapeHtml(voiceError)}</p>` : ""}
+          <button class="button button-primary" type="submit">Messung übernehmen</button>
         </div>
+        ${voiceMessage ? `<p class="muted voice-status" aria-live="polite">${escapeHtml(voiceMessage)}</p>` : ""}
+        ${voiceTranscript ? `<p class="voice-transcript voice-status">Erkannt: „${escapeHtml(voiceTranscript)}“</p>` : ""}
+        ${voiceError ? `<p class="error voice-status" role="alert">${escapeHtml(voiceError)}</p>` : ""}
         ${errorMessage ? `<p class="error" role="alert">${errorMessage}</p>` : ""}
-        <button class="button button-primary" type="submit">Messung übernehmen</button>
       </form>
     </section>
   `;
