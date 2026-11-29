@@ -209,10 +209,7 @@ function skipWaiting(): void {
 function reset(): void {
   window.clearInterval(timerId);
   timerId = undefined;
-  voiceSession += 1;
-  voiceRecorder?.cancel();
-  voiceRecorder = null;
-  voiceBusy = false;
+  cancelVoiceInput();
   voiceMessage = "";
   voiceError = "";
   voiceTranscript = "";
@@ -297,7 +294,15 @@ function valueFrom(id: string): number | null {
   return input ? parseReadingValue(input.value) : null;
 }
 
+function cancelVoiceInput(): void {
+  voiceSession += 1;
+  voiceRecorder?.cancel();
+  voiceRecorder = null;
+  voiceBusy = false;
+}
+
 function submitMeasurement(): void {
+  cancelVoiceInput();
   const systolic = valueFrom("systolic");
   const diastolic = valueFrom("diastolic");
   if (systolic === null || diastolic === null) {
@@ -355,15 +360,22 @@ async function toggleVoiceInput(): Promise<void> {
   render();
 
   try {
-    voiceRecorder = await startVoiceRecording(updateProgress);
+    const recorder = await startVoiceRecording(updateProgress);
+    if (session !== voiceSession) {
+      recorder.cancel();
+      return;
+    }
+    voiceRecorder = recorder;
     voiceBusy = false;
     render();
     const recording = await voiceRecorder.result;
+    if (session !== voiceSession) return;
     voiceRecorder = null;
     voiceBusy = true;
     updateVoiceProgress({ kind: "loading", message: "Aufnahme wurde beendet." });
 
     const result = await transcribeReading(recording, updateProgress);
+    if (session !== voiceSession) return;
     voiceBusy = false;
     voiceTranscript = result.text;
     if (!result.reading) {
@@ -525,6 +537,7 @@ function renderBreak(): string {
 
 function renderMeasurement(): string {
   const previous = flow.readings[flow.readingNumber - 2];
+  const voiceActive = voiceRecorder !== null || voiceBusy;
   const voiceButtonLabel = voiceRecorder
     ? "Aufnahme stoppen"
     : voiceBusy
@@ -540,10 +553,10 @@ function renderMeasurement(): string {
       <form id="measurement-form" novalidate>
         <div class="field-grid">
           <label for="systolic">Systolisch <span>(mmHg)</span>
-            <input id="systolic" name="systolic" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="z. B. 120" value="${escapeHtml(measurementDraft.systolic)}" required />
+            <input id="systolic" name="systolic" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="z. B. 120" value="${escapeHtml(measurementDraft.systolic)}" ${voiceActive ? "disabled" : ""} required />
           </label>
           <label for="diastolic">Diastolisch <span>(mmHg)</span>
-            <input id="diastolic" name="diastolic" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="z. B. 80" value="${escapeHtml(measurementDraft.diastolic)}" required />
+            <input id="diastolic" name="diastolic" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="z. B. 80" value="${escapeHtml(measurementDraft.diastolic)}" ${voiceActive ? "disabled" : ""} required />
           </label>
         </div>
         <div class="measurement-actions">
@@ -554,7 +567,7 @@ function renderMeasurement(): string {
             </svg>
             <span class="sr-only">${voiceButtonLabel}</span>
           </button>
-          <button class="button button-primary" type="submit">Messung übernehmen</button>
+          <button class="button button-primary" type="submit" ${voiceActive ? "disabled" : ""}>Messung übernehmen</button>
         </div>
         ${voiceMessage ? `<p class="muted voice-status" aria-live="polite">${escapeHtml(voiceMessage)}</p>` : ""}
         ${voiceTranscript ? `<p class="voice-transcript voice-status">Erkannt: „${escapeHtml(voiceTranscript)}“</p>` : ""}

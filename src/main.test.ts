@@ -2,10 +2,26 @@
 
 import { beforeEach, expect, it, vi } from "vitest";
 
+const voiceMocks = vi.hoisted(() => ({
+  cancel: vi.fn(),
+  startVoiceRecording: vi.fn(),
+  transcribeReading: vi.fn(),
+}));
+
+vi.mock("./reading-voice", () => voiceMocks);
+
 beforeEach(() => {
   vi.resetModules();
   document.body.innerHTML = '<div id="app"></div>';
   window.localStorage.clear();
+  voiceMocks.cancel.mockReset();
+  voiceMocks.startVoiceRecording.mockReset();
+  voiceMocks.transcribeReading.mockReset();
+  voiceMocks.startVoiceRecording.mockResolvedValue({
+    result: new Promise<Blob>(() => undefined),
+    stop: vi.fn(),
+    cancel: voiceMocks.cancel,
+  });
   vi.stubGlobal("matchMedia", () => ({ matches: false, addListener: vi.fn(), removeListener: vi.fn() }));
 });
 
@@ -104,4 +120,24 @@ it("clears unfinished measurement values after restarting", async () => {
 
   expect(document.querySelector<HTMLInputElement>("#systolic")?.value).toBe("");
   expect(document.querySelector<HTMLInputElement>("#diastolic")?.value).toBe("");
+});
+
+it("cancels voice input when a measurement is submitted manually", async () => {
+  await import("./main");
+
+  document.querySelector<HTMLButtonElement>("[data-action='rest']")!.click();
+  document.querySelector<HTMLButtonElement>("[data-action='skip-waiting']")!.click();
+  document.querySelector<HTMLButtonElement>("[data-action='voice-input']")!.click();
+  await Promise.resolve();
+
+  expect(document.querySelector<HTMLInputElement>("#systolic")?.disabled).toBe(true);
+  expect(document.querySelector<HTMLInputElement>("#diastolic")?.disabled).toBe(true);
+  expect(document.querySelector<HTMLButtonElement>("#measurement-form button[type='submit']")?.disabled).toBe(true);
+
+  document.querySelector<HTMLInputElement>("#systolic")!.value = "120";
+  document.querySelector<HTMLInputElement>("#diastolic")!.value = "80";
+  document.querySelector<HTMLFormElement>("#measurement-form")!.requestSubmit();
+
+  expect(voiceMocks.cancel).toHaveBeenCalledOnce();
+  expect(document.querySelector("h2")?.textContent).toBe("Kurze Pause");
 });
