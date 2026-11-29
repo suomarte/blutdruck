@@ -35,7 +35,7 @@ li + li { margin-top: .75rem; }
 .voice-button:disabled { cursor: wait; opacity: .7; }
 .microphone-icon { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .dismiss-install-hint { display: block; margin: 0; padding: .55rem 0; text-align: left; }
-.button:focus-visible, input:focus-visible { outline: .2rem solid #e29b1b; outline-offset: .15rem; }
+.button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: .2rem solid #e29b1b; outline-offset: .15rem; }
 .panel { padding: clamp(1.25rem, 4vw, 2rem); border: 1px solid #d6dfeb; border-radius: .75rem; background: white; box-shadow: 0 .5rem 1.5rem #1c3b5b12; }
 .timer-panel { text-align: center; }
 .timer-panel p { margin-inline: auto; }
@@ -62,8 +62,36 @@ th, td { padding: .8rem .65rem; border-bottom: 1px solid #d6dfeb; text-align: le
 thead th { color: #49658a; font-size: .85rem; }
 tfoot th, tfoot td { border-top: 2px solid #125b91; border-bottom: 0; font-weight: 800; }
 .result-method { display: block; color: #5a6677; font-size: .85rem; font-weight: 400; }
+summary { cursor: pointer; font-weight: 700; }
+.install-card-content { margin-top: .75rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (max-width: 36rem) {
+  .brand { width: min(100% - 1.25rem, 42rem); min-height: 3.5rem; }
+  .brand img { width: 2.5rem; height: 2.5rem; }
+  .page-actions, main { width: min(100% - 1.25rem, 56rem); }
+  .page-actions { padding-top: .5rem; }
+  main { padding: .75rem 0 calc(1.25rem + env(safe-area-inset-bottom)); }
+  h2 { margin-bottom: .65rem; font-size: 1.7rem; }
+  .intro > p, .panel > p { margin-block: .65rem; }
+  .notice, .install-card { margin-block: 1rem; padding: .9rem 1rem; }
+  .notice h3 { margin-bottom: .4rem; }
+  .notice ul, .install-card ol { margin-block: .5rem; padding-left: 1.25rem; }
+  li + li { margin-top: .4rem; }
+  .button { min-height: 2.75rem; padding: .7rem .9rem; }
+  .button-row { gap: .5rem; }
+  .button-row .button-primary { flex: 1 1 100%; }
+  .button-row .button-quiet { min-width: 7rem; }
+  .panel { padding: 1rem; }
+  .timer { margin: 1.25rem auto .75rem; font-size: clamp(3.25rem, 18vw, 5rem); }
+  .field-grid { gap: .75rem; margin: 1rem 0; }
+  .voice-input { margin-bottom: 1rem; padding: .75rem; }
+  .voice-button { width: 100%; justify-content: center; }
+  fieldset { margin: 1rem 0; padding: .75rem; }
+  table { margin-block: 1rem; font-size: .85rem; }
+  th, td { padding: .5rem .25rem; }
+  .install-card { padding: .9rem 1rem; }
+  .install-card-content { margin-top: .65rem; }
+  summary { min-height: 2.75rem; display: flex; align-items: center; }
   .field-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

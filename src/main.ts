@@ -416,14 +416,17 @@ function renderInstructions(): string {
       <h2>Vorbereitung für die Blutdruckmessung</h2>
       <p>Diese Anwendung begleitet dich bei drei manuellen Messungen mit deinem Oberarm-Blutdruckmessgerät. Die Anwendung stellt keine Diagnose und ersetzt keine ärztliche Beratung.</p>
       ${showInstallHint && isAppleMobileDevice() && !isStandalone() ? `
-        <div class="install-card">
-          <h3>App auf den Home-Bildschirm legen</h3>
-          <ol>
-            <li>Öffne das Safari-Menü über das Teilen-Symbol in der Browserleiste.</li>
-            <li>Wähle dort „Zum Home-Bildschirm“ und bestätige mit „Hinzufügen“.</li>
-          </ol>
-          <button class="button button-quiet dismiss-install-hint" data-action="hide-install-hint" type="button">Nicht mehr anzeigen</button>
-        </div>
+        <details class="install-card">
+          <summary>App auf den Home-Bildschirm legen</summary>
+          <div class="install-card-content">
+            <h3 class="sr-only">App auf den Home-Bildschirm legen</h3>
+            <ol>
+              <li>Öffne das Safari-Menü über das Teilen-Symbol in der Browserleiste.</li>
+              <li>Wähle dort „Zum Home-Bildschirm“ und bestätige mit „Hinzufügen“.</li>
+            </ol>
+            <button class="button button-quiet dismiss-install-hint" data-action="hide-install-hint" type="button">Nicht mehr anzeigen</button>
+          </div>
+        </details>
       ` : ""}
       <div class="button-row">
         <button class="button button-primary" data-action="rest">Ruhephase vorbereiten</button>
@@ -551,7 +554,7 @@ function renderMeasurement(): string {
             </svg>
             <span>${voiceButtonLabel}</span>
           </button>
-          <p class="muted" aria-live="polite">${escapeHtml(voiceMessage)}</p>
+          ${voiceMessage ? `<p class="muted" aria-live="polite">${escapeHtml(voiceMessage)}</p>` : ""}
           ${voiceTranscript ? `<p class="voice-transcript">Erkannt: „${escapeHtml(voiceTranscript)}“</p>` : ""}
           ${voiceError ? `<p class="error" role="alert">${escapeHtml(voiceError)}</p>` : ""}
         </div>
