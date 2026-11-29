@@ -85,3 +85,23 @@ it("restores the current flow after reloading the tab", async () => {
 
   expect(document.querySelector("h2")?.textContent).toBe("Ruhephase");
 });
+
+it("clears unfinished measurement values after restarting", async () => {
+  await import("./main");
+
+  document.querySelector<HTMLButtonElement>("[data-action='rest']")!.click();
+  document.querySelector<HTMLButtonElement>("[data-action='skip-waiting']")!.click();
+  const systolic = document.querySelector<HTMLInputElement>("#systolic")!;
+  const diastolic = document.querySelector<HTMLInputElement>("#diastolic")!;
+  systolic.value = "120";
+  diastolic.value = "80";
+  systolic.dispatchEvent(new Event("input"));
+  diastolic.dispatchEvent(new Event("input"));
+
+  document.querySelector<HTMLButtonElement>("[data-action='reset']")!.click();
+  document.querySelector<HTMLButtonElement>("[data-action='rest']")!.click();
+  document.querySelector<HTMLButtonElement>("[data-action='skip-waiting']")!.click();
+
+  expect(document.querySelector<HTMLInputElement>("#systolic")?.value).toBe("");
+  expect(document.querySelector<HTMLInputElement>("#diastolic")?.value).toBe("");
+});

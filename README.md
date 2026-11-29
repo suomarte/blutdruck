@@ -1,6 +1,6 @@
 # Blutdruckmessung
 
-Die reine Frontend-Anwendung führt durch drei Blutdruckmessungen mit einem vorhandenen Oberarm-Blutdruckmessgerät. Die Messwerte werden manuell eingegeben. Die Anwendung stellt keine Diagnose und ersetzt keine ärztliche Beratung.
+Die reine Frontend-Anwendung führt durch drei Blutdruckmessungen mit einem vorhandenen Oberarm-Blutdruckmessgerät. Die Messwerte können manuell oder optional per lokaler Spracheingabe eingegeben werden. Die Anwendung stellt keine Diagnose und ersetzt keine ärztliche Beratung.
 
 ## Status
 
@@ -38,7 +38,7 @@ Der Produktions-Build liegt anschließend im Verzeichnis `dist/`. Die GitHub-Act
 1. Allgemeine Hinweise zur Vorbereitung lesen.
 2. Auf der Startseite optional die Ruhezeit, Pausenzeit, Anzahl der Messungen und die für das Ergebnis verwendeten Messungen konfigurieren.
 3. Die Ruhephase starten und die Manschette anlegen. Standardmäßig dauert sie fünf Minuten.
-4. Eine bis drei Messungen durchführen und die Werte eingeben; zwischen den Messungen gilt die konfigurierte Pause. Standardmäßig dauert sie eine Minute.
+4. Eine bis drei Messungen durchführen und die Werte eingeben oder über „Werte sprechen“ lokal erkennen lassen; zwischen den Messungen gilt die konfigurierte Pause. Standardmäßig dauert sie eine Minute.
 5. Alle Messwerte und den Durchschnitt der ausgewählten Messungen ansehen.
 
 ## Dokumentation

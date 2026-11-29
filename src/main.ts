@@ -13,6 +13,12 @@ import {
   type FlowConfig,
   type FlowState,
 } from "./measurement-flow";
+import {
+  startVoiceRecording,
+  transcribeReading,
+  type VoiceProgress,
+  type VoiceRecorder,
+} from "./reading-voice";
 
 const INSTALL_HINT_STORAGE_KEY = "blutdruck.install-hinweis-ausblenden";
 const CONFIG_STORAGE_KEY = "blutdruck.konfiguration";
@@ -110,6 +116,13 @@ let settingsError = "";
 let showSettings = false;
 let settingsDraft: FlowConfig | null = null;
 let showInstallHint = window.localStorage.getItem(INSTALL_HINT_STORAGE_KEY) !== "true";
+let voiceRecorder: VoiceRecorder | null = null;
+let voiceBusy = false;
+let voiceMessage = "";
+let voiceError = "";
+let voiceTranscript = "";
+let measurementDraft = { systolic: "", diastolic: "" };
+let voiceSession = 0;
 
 function formatTime(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
@@ -196,6 +209,14 @@ function skipWaiting(): void {
 function reset(): void {
   window.clearInterval(timerId);
   timerId = undefined;
+  voiceSession += 1;
+  voiceRecorder?.cancel();
+  voiceRecorder = null;
+  voiceBusy = false;
+  voiceMessage = "";
+  voiceError = "";
+  voiceTranscript = "";
+  measurementDraft = { systolic: "", diastolic: "" };
   flow = createInitialFlow(settings);
   saveFlow(flow);
   errorMessage = "";
@@ -288,11 +309,87 @@ function submitMeasurement(): void {
 
   flow = acceptMeasurement(flow, { systolic, diastolic });
   saveFlow(flow);
+  measurementDraft = { systolic: "", diastolic: "" };
   errorMessage = "";
+  voiceMessage = "";
+  voiceError = "";
+  voiceTranscript = "";
   if (flow.step === "break") {
     beginBreak();
   } else {
     announce("Alle drei Messungen sind erfasst. Das Ergebnis wird angezeigt.");
+  }
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function updateVoiceProgress(progress: VoiceProgress): void {
+  voiceMessage = progress.percent === undefined
+    ? progress.message
+    : `${progress.message} ${Math.round(progress.percent)} %`;
+  render();
+}
+
+async function toggleVoiceInput(): Promise<void> {
+  if (voiceRecorder) {
+    voiceRecorder.stop();
+    return;
+  }
+  if (voiceBusy) return;
+
+  const session = ++voiceSession;
+  const updateProgress = (progress: VoiceProgress): void => {
+    if (session === voiceSession) updateVoiceProgress(progress);
+  };
+  voiceError = "";
+  voiceTranscript = "";
+  voiceBusy = true;
+  voiceMessage = "Mikrofon wird vorbereitet.";
+  render();
+
+  try {
+    voiceRecorder = await startVoiceRecording(updateProgress);
+    voiceBusy = false;
+    render();
+    const recording = await voiceRecorder.result;
+    voiceRecorder = null;
+    voiceBusy = true;
+    updateVoiceProgress({ kind: "loading", message: "Aufnahme wurde beendet." });
+
+    const result = await transcribeReading(recording, updateProgress);
+    voiceBusy = false;
+    voiceTranscript = result.text;
+    if (!result.reading) {
+      voiceError = "Ich konnte daraus keine zwei Blutdruckwerte erkennen. Bitte sprich zum Beispiel „120 zu 80“.";
+      voiceMessage = "Keine vollständigen Werte erkannt.";
+      render();
+      return;
+    }
+
+    measurementDraft = {
+      systolic: String(result.reading.systolic),
+      diastolic: String(result.reading.diastolic),
+    };
+    voiceMessage = "Die Werte wurden erkannt. Bitte prüfe sie vor dem Übernehmen.";
+    errorMessage = "";
+    render();
+    document.querySelector<HTMLInputElement>("#systolic")?.focus();
+  } catch (error: unknown) {
+    if (session !== voiceSession) return;
+    voiceRecorder = null;
+    voiceBusy = false;
+    voiceError = error instanceof Error
+      ? error.message
+      : "Die lokale Spracheingabe konnte nicht verwendet werden.";
+    voiceMessage = "";
+    render();
   }
 }
 
@@ -425,6 +522,13 @@ function renderBreak(): string {
 
 function renderMeasurement(): string {
   const previous = flow.readings[flow.readingNumber - 2];
+  const voiceButtonLabel = voiceRecorder
+    ? "Aufnahme stoppen"
+    : voiceBusy
+      ? "Spracherkennung läuft …"
+      : voiceError
+        ? "Erneut versuchen"
+        : "Werte sprechen";
   return `
     <section class="panel">
       <h2>Messen ${flow.readingNumber} von ${flow.config.measurementCount}</h2>
@@ -433,11 +537,23 @@ function renderMeasurement(): string {
       <form id="measurement-form" novalidate>
         <div class="field-grid">
           <label for="systolic">Systolisch <span>(mmHg)</span>
-            <input id="systolic" name="systolic" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="z. B. 120" required />
+            <input id="systolic" name="systolic" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="z. B. 120" value="${escapeHtml(measurementDraft.systolic)}" required />
           </label>
           <label for="diastolic">Diastolisch <span>(mmHg)</span>
-            <input id="diastolic" name="diastolic" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="z. B. 80" required />
+            <input id="diastolic" name="diastolic" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="z. B. 80" value="${escapeHtml(measurementDraft.diastolic)}" required />
           </label>
+        </div>
+        <div class="voice-input">
+          <button class="button voice-button" data-action="voice-input" type="button" aria-label="${voiceButtonLabel}" ${voiceBusy ? "disabled" : ""}>
+            <svg class="microphone-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+              <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+            </svg>
+            <span>${voiceButtonLabel}</span>
+          </button>
+          <p class="muted" aria-live="polite">${escapeHtml(voiceMessage)}</p>
+          ${voiceTranscript ? `<p class="voice-transcript">Erkannt: „${escapeHtml(voiceTranscript)}“</p>` : ""}
+          ${voiceError ? `<p class="error" role="alert">${escapeHtml(voiceError)}</p>` : ""}
         </div>
         ${errorMessage ? `<p class="error" role="alert">${errorMessage}</p>` : ""}
         <button class="button button-primary" type="submit">Messung übernehmen</button>
@@ -490,6 +606,15 @@ function bindEvents(): void {
   document.querySelector<HTMLButtonElement>("[data-action='restore-default-settings']")?.addEventListener("click", restoreDefaultSettings);
   document.querySelector<HTMLButtonElement>("[data-action='skip-waiting']")?.addEventListener("click", skipWaiting);
   document.querySelector<HTMLButtonElement>("[data-action='reset']")?.addEventListener("click", reset);
+  document.querySelector<HTMLButtonElement>("[data-action='voice-input']")?.addEventListener("click", () => {
+    void toggleVoiceInput();
+  });
+  document.querySelector<HTMLInputElement>("#systolic")?.addEventListener("input", (event) => {
+    measurementDraft.systolic = (event.target as HTMLInputElement).value;
+  });
+  document.querySelector<HTMLInputElement>("#diastolic")?.addEventListener("input", (event) => {
+    measurementDraft.diastolic = (event.target as HTMLInputElement).value;
+  });
   document.querySelector<HTMLSelectElement>("#measurement-count")?.addEventListener("change", updateSettingsMeasurementCount);
   document.querySelector<HTMLFormElement>("#settings-form")?.addEventListener("submit", (event) => {
     event.preventDefault();

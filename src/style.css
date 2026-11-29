@@ -30,6 +30,10 @@ li + li { margin-top: .75rem; }
 .button-primary { color: white; background: #125b91; }
 .button-primary:hover { background: #0c466f; }
 .button-quiet { color: #164b73; background: transparent; padding: .55rem .75rem; }
+.voice-button { display: inline-flex; align-items: center; gap: .55rem; color: white; background: #125b91; }
+.voice-button:hover { background: #0c466f; }
+.voice-button:disabled { cursor: wait; opacity: .7; }
+.microphone-icon { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .dismiss-install-hint { display: block; margin: 0; padding: .55rem 0; text-align: left; }
 .button:focus-visible, input:focus-visible { outline: .2rem solid #e29b1b; outline-offset: .15rem; }
 .panel { padding: clamp(1.25rem, 4vw, 2rem); border: 1px solid #d6dfeb; border-radius: .75rem; background: white; box-shadow: 0 .5rem 1.5rem #1c3b5b12; }
@@ -38,6 +42,9 @@ li + li { margin-top: .75rem; }
 .timer { margin: 2rem auto 1rem; color: #125b91; font-variant-numeric: tabular-nums; font-size: clamp(3.5rem, 15vw, 6rem); font-weight: 800; line-height: 1; }
 .timer-hint, .muted { color: #5a6677; font-size: .95rem; }
 .field-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1.5rem 0; }
+.voice-input { margin: 0 0 1.5rem; padding: 1rem; border: 1px solid #d6dfeb; border-radius: .5rem; background: #f7faff; }
+.voice-input p { margin: .6rem 0 0; }
+.voice-transcript { color: #164b73; font-size: .95rem; }
 label { display: grid; gap: .45rem; font-weight: 700; }
 label span { color: #5a6677; font-weight: 400; }
 input { width: 100%; border: 1px solid #8797aa; border-radius: .4rem; padding: .75rem; color: inherit; background: white; font: inherit; font-size: 1.1rem; }
