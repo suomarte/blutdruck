@@ -1,4 +1,4 @@
-const CACHE_NAME = "blutdruck-app-v5";
+const CACHE_NAME = "blutdruck-app-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
