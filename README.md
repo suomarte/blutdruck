@@ -6,9 +6,10 @@ Die reine Frontend-Anwendung führt durch drei Blutdruckmessungen mit einem vorh
 
 Eine erste ausführbare Version ist umgesetzt. Sie läuft vollständig im Browser, verarbeitet Messwerte nur im Arbeitsspeicher und benötigt kein Backend.
 
-Die Anwendung wird nach jedem Push auf `main` automatisch über GitHub Pages veröffentlicht:
+Die Landingpage und die Anwendung werden nach jedem Push auf `main` gemeinsam über GitHub Pages veröffentlicht:
 
-<https://suomarte.github.io/blutdruck/>
+- Landingpage: <https://suomarte.github.io/blutdruck/landing/>
+- App: <https://suomarte.github.io/blutdruck/app/>
 
 Auf dem iPhone kann die Anwendung über das Teilen-Symbol in der Safari-Browserleiste und anschließend „Zum Home-Bildschirm“ für den Start ohne Safari-Leiste eingerichtet werden. Das Teilen-Menü innerhalb der Anwendung ist dafür nicht geeignet. Safari zeigt anschließend das eigene Blutdruck-Icon an.
 
@@ -48,4 +49,4 @@ Der Produktions-Build liegt anschließend im Verzeichnis `dist/`. Die GitHub-Act
 - [Datenschutz](docs/datenschutz.md)
 - [Hinweise für KI-Assistenten](AGENTS.md)
 
-Der Anwendungscode liegt unter `src/`.
+Der Anwendungscode liegt unter `app/src/`, die Landingpage unter `landing/`.

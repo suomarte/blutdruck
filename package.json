@@ -4,10 +4,12 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "test": "vitest run",
-    "preview": "vite preview"
+    "dev": "vite --config app/vite.config.ts",
+    "build:app": "tsc -p app/tsconfig.json && vite build --config app/vite.config.ts",
+    "build:landing": "tsc -p landing/tsconfig.json && vite build --config landing/vite.config.ts",
+    "build": "npm run build:app && npm run build:landing && mkdir -p dist && cp site/index.html dist/index.html",
+    "test": "vitest run --root app",
+    "preview": "vite preview --config app/vite.config.ts"
   },
   "devDependencies": {
     "happy-dom": "^15.11.7",

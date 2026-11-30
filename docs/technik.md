@@ -4,8 +4,8 @@
 
 Die Anwendung ist als reine Frontend-Anwendung mit Vite und TypeScript umgesetzt, ohne zusätzliche UI-Bibliothek oder Backend. Ein vorhandenes Blutdruckmessgerät wird nicht angebunden; Messwerte werden manuell erfasst. Der Produktions-Build wird über GitHub Actions auf GitHub Pages veröffentlicht.
 
-Der geplante Ablauf ist in [ablauf.md](ablauf.md) beschrieben. Der Anwendungscode liegt unter `src/`.
-Die Ablauflogik liegt unabhängig von der DOM-Darstellung in `src/measurement-flow.ts` und wird automatisiert getestet.
+Der geplante Ablauf ist in [ablauf.md](ablauf.md) beschrieben. Der Anwendungscode liegt unter `app/src/`.
+Die Ablauflogik liegt unabhängig von der DOM-Darstellung in `app/src/measurement-flow.ts` und wird automatisiert getestet.
 
 ## Home-Bildschirm und App-Icon
 
