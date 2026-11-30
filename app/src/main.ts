@@ -162,7 +162,7 @@ function startTimer(next: () => void): void {
       next();
       return;
     }
-    render();
+    updateTimerDisplay();
   }, 250);
   render();
 }
@@ -201,6 +201,16 @@ function finishBreak(): void {
   window.clearInterval(timerId);
   timerId = undefined;
   announce(`Die Pause ist beendet. Jetzt steht Messung ${flow.readingNumber} an.`);
+}
+
+function updateTimerDisplay(): void {
+  const timer = document.querySelector<HTMLElement>("[role='timer']");
+  if (!timer) return;
+
+  const seconds = remainingSeconds(flow.timerEndsAt, Date.now());
+  const formattedTime = formatTime(seconds);
+  timer.textContent = formattedTime;
+  timer.setAttribute("aria-label", `Verbleibende Zeit ${formattedTime}`);
 }
 
 function skipWaiting(): void {

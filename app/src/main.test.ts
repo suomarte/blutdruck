@@ -51,6 +51,24 @@ it("shows the result after submitting the third measurement", async () => {
   expect(document.body.textContent).toContain("Ergebnis");
 });
 
+it("keeps waiting controls stable while the timer updates", async () => {
+  vi.useFakeTimers();
+  try {
+    await import("./main");
+
+    document.querySelector<HTMLButtonElement>("[data-action='rest']")!.click();
+    const skipWaiting = document.querySelector<HTMLButtonElement>("[data-action='skip-waiting']")!;
+
+    vi.advanceTimersByTime(250);
+
+    expect(document.querySelector<HTMLButtonElement>("[data-action='skip-waiting']")).toBe(skipWaiting);
+    skipWaiting.click();
+    expect(document.querySelector("h2")?.textContent).toBe("Messen 1 von 3");
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it("starts loading the voice model when the app opens", async () => {
   await import("./main");
 
