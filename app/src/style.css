@@ -36,6 +36,11 @@ li + li { margin-top: .75rem; }
 .voice-button:hover { background: #0c466f; }
 .voice-button:disabled { cursor: wait; opacity: .7; }
 .microphone-icon { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.voice-stop-icon { width: 1.1rem; height: 1.1rem; fill: currentColor; }
+.voice-spinner { width: 1.25rem; height: 1.25rem; border: .18rem solid currentColor; border-right-color: transparent; border-radius: 50%; animation: voice-spin .8s linear infinite; }
+.voice-button.is-recording { background: #a32121; }
+.voice-button.is-recording:hover { background: #861b1b; }
+@keyframes voice-spin { to { transform: rotate(360deg); } }
 .dismiss-install-hint { display: block; margin: 0; padding: .55rem 0; text-align: left; }
 .button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: .2rem solid #e29b1b; outline-offset: .15rem; }
 .panel { padding: clamp(1.25rem, 4vw, 2rem); border: 1px solid #d6dfeb; border-radius: .75rem; background: white; box-shadow: 0 .5rem 1.5rem #1c3b5b12; }
@@ -106,7 +111,9 @@ label { gap: .55rem; }
 input, select { min-height: 3.25rem; border: 2px solid #b5c5c3; border-radius: .8rem; padding: .75rem .9rem; }
 input { font-size: 1.4rem; font-weight: 700; }
 input:focus-visible, select:focus-visible { border-color: #176b68; }
-.voice-button { min-width: 3rem; min-height: 3rem; border-radius: .8rem; background: #176b68; }
+.voice-button { min-width: 3rem; min-height: 3rem; height: auto; border-radius: .8rem; background: #176b68; }
+.voice-button.is-recording { background: #a32121; }
+.voice-button.is-recording:hover { background: #861b1b; }
 .measurement-actions { margin-top: auto; }
 .result-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; margin: 1.5rem 0; }
 .result-summary div { padding: 1rem; border-radius: 1rem; background: #dfeeea; text-align: center; }

@@ -150,3 +150,35 @@ it("cancels voice input when a measurement is submitted manually", async () => {
   expect(voiceMocks.cancel).toHaveBeenCalledOnce();
   expect(document.querySelector("h2")?.textContent).toBe("Kurze Pause");
 });
+
+it("shows the current voice input status in the button", async () => {
+  let updateProgress: ((progress: { kind: "loading" | "recording" | "transcribing"; message: string }) => void) | undefined;
+  let resolveRecording: ((recording: Blob) => void) | undefined;
+  voiceMocks.startVoiceRecording.mockImplementation(async (onProgress) => {
+    updateProgress = onProgress;
+    return {
+      result: new Promise<Blob>((resolve) => {
+        resolveRecording = resolve;
+      }),
+      stop: vi.fn(),
+      cancel: voiceMocks.cancel,
+    };
+  });
+  voiceMocks.transcribeReading.mockImplementation(() => new Promise(() => undefined));
+
+  await import("./main");
+  document.querySelector<HTMLButtonElement>("[data-action='rest']")!.click();
+  document.querySelector<HTMLButtonElement>("[data-action='skip-waiting']")!.click();
+  document.querySelector<HTMLButtonElement>("[data-action='voice-input']")!.click();
+  await Promise.resolve();
+
+  expect(document.querySelector("[data-action='voice-input']")?.classList.contains("is-recording")).toBe(true);
+  expect(document.querySelector("[data-action='voice-input'] svg")?.classList.contains("voice-stop-icon")).toBe(true);
+  expect(document.querySelector<HTMLInputElement>("#systolic")?.disabled).toBe(true);
+
+  resolveRecording?.(new Blob());
+  await Promise.resolve();
+  updateProgress?.({ kind: "transcribing", message: "Aufnahme wird lokal ausgewertet." });
+
+  expect(document.querySelector("[data-action='voice-input'] .voice-spinner")).not.toBeNull();
+});

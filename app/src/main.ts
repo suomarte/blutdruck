@@ -122,6 +122,7 @@ let voiceBusy = false;
 let voiceMessage = "";
 let voiceError = "";
 let voiceTranscript = "";
+let voiceProgressKind: VoiceProgress["kind"] | null = null;
 let measurementDraft = { systolic: "", diastolic: "" };
 let voiceSession = 0;
 
@@ -214,6 +215,7 @@ function reset(): void {
   voiceMessage = "";
   voiceError = "";
   voiceTranscript = "";
+  voiceProgressKind = null;
   measurementDraft = { systolic: "", diastolic: "" };
   flow = createInitialFlow(settings);
   saveFlow(flow);
@@ -300,6 +302,7 @@ function cancelVoiceInput(): void {
   voiceRecorder?.cancel();
   voiceRecorder = null;
   voiceBusy = false;
+  voiceProgressKind = null;
 }
 
 function submitMeasurement(): void {
@@ -337,6 +340,7 @@ function escapeHtml(value: string): string {
 }
 
 function updateVoiceProgress(progress: VoiceProgress): void {
+  voiceProgressKind = progress.kind;
   voiceMessage = progress.percent === undefined
     ? progress.message
     : `${progress.message} ${Math.round(progress.percent)} %`;
@@ -356,6 +360,7 @@ async function toggleVoiceInput(): Promise<void> {
   };
   voiceError = "";
   voiceTranscript = "";
+  voiceProgressKind = "loading";
   voiceBusy = true;
   voiceMessage = "Mikrofon wird vorbereitet.";
   render();
@@ -378,6 +383,7 @@ async function toggleVoiceInput(): Promise<void> {
     const result = await transcribeReading(recording, updateProgress);
     if (session !== voiceSession) return;
     voiceBusy = false;
+    voiceProgressKind = null;
     voiceTranscript = result.text;
     if (!result.reading) {
       voiceError = "Ich konnte daraus keine zwei Blutdruckwerte erkennen. Bitte sprich zum Beispiel „120 zu 80“.";
@@ -398,6 +404,7 @@ async function toggleVoiceInput(): Promise<void> {
     if (session !== voiceSession) return;
     voiceRecorder = null;
     voiceBusy = false;
+    voiceProgressKind = null;
     voiceError = error instanceof Error
       ? error.message
       : "Die lokale Spracheingabe konnte nicht verwendet werden.";
@@ -560,12 +567,29 @@ function renderMeasurement(): string {
   const previous = flow.readings[flow.readingNumber - 2];
   const voiceActive = voiceRecorder !== null || voiceBusy;
   const voiceButtonLabel = voiceRecorder
-    ? "Aufnahme stoppen"
+    ? "Aufnahme läuft – stoppen"
     : voiceBusy
-      ? "Spracherkennung läuft …"
+      ? voiceProgressKind === "transcribing"
+        ? "Berechnung läuft …"
+        : voiceProgressKind === "recording"
+          ? "Sprachaufnahme läuft …"
+          : "Spracherkennung läuft …"
       : voiceError
         ? "Erneut versuchen"
         : "Werte sprechen";
+  const voiceButtonClass = voiceRecorder
+    ? "is-recording"
+    : voiceBusy
+      ? "is-processing"
+      : "";
+  const voiceIcon = voiceRecorder
+    ? `<svg class="voice-stop-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><rect x="6" y="6" width="12" height="12" rx="1.5" /></svg>`
+    : voiceBusy
+      ? `<span class="voice-spinner" aria-hidden="true"></span>`
+      : `<svg class="microphone-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false">
+          <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z" />
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+        </svg>`;
   return `
     <section class="panel screen-panel measurement-panel">
       <p class="eyebrow">Schritt 3 von 4</p>
@@ -582,11 +606,8 @@ function renderMeasurement(): string {
           </label>
         </div>
         <div class="measurement-actions action-bar">
-          <button class="button voice-button" data-action="voice-input" type="button" aria-label="${voiceButtonLabel}" title="${voiceButtonLabel}" ${voiceBusy ? "disabled" : ""}>
-            <svg class="microphone-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false">
-              <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z" />
-              <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
-            </svg>
+          <button class="button voice-button ${voiceButtonClass}" data-action="voice-input" type="button" aria-label="${voiceButtonLabel}" title="${voiceButtonLabel}" ${voiceBusy && !voiceRecorder ? "disabled" : ""}>
+            ${voiceIcon}
             <span class="sr-only">${voiceButtonLabel}</span>
           </button>
           <button class="button button-primary" type="submit" ${voiceActive ? "disabled" : ""}>Messung übernehmen</button>
