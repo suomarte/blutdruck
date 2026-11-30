@@ -431,15 +431,17 @@ function layout(content: string): string {
         </span>`).join("")}</nav>`;
   return `
     <header class="site-header">
-      <a class="brand" href="./" aria-label="Blutdruck – Startseite">
-        <img src="icons/icon-180.png" alt="" width="48" height="48" />
-        <span>Blutdruck</span>
-      </a>
+      <div class="site-header-inner">
+        <a class="brand" href="./" aria-label="Blutdruck – Startseite">
+          <img src="icons/icon-180.png" alt="" width="48" height="48" />
+          <span>Blutdruck</span>
+        </a>
+        ${flow.step !== "instructions" ? '<div class="header-actions"><button class="button button-quiet" data-action="reset" type="button">Neu starten</button></div>' : ""}
+      </div>
     </header>
     <main id="main-content" tabindex="-1">
       <h1 class="sr-only">Blutdruckmessung</h1>
       ${progressMarkup}
-      ${flow.step !== "instructions" ? '<div class="page-actions"><button class="button button-quiet" data-action="reset">Neu starten</button></div>' : ""}
       ${content}
     </main>
     <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">${statusMessage}</div>
