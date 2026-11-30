@@ -97,6 +97,7 @@ h2 { color: #173b3b; font-size: clamp(1.8rem, 8vw, 2.5rem); }
 .screen-panel { min-height: min(62rem, calc(100dvh - 8.5rem)); display: flex; flex-direction: column; }
 .screen-panel > p:not(.eyebrow) { max-width: 42rem; }
 .timer-panel.screen-panel { min-height: auto; justify-content: flex-start; }
+.measurement-panel.screen-panel { min-height: auto; }
 .timer-panel .action-bar { margin-top: 1rem; }
 .notice, .install-card { border: 0; border-radius: 1rem; background: #dfeeea; }
 .notice { border-left: .3rem solid #4d9a8e; }
