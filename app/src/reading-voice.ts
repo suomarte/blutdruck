@@ -295,6 +295,10 @@ async function loadTranscriber(onProgress: (progress: VoiceProgress) => void): P
   return transcriberPromise;
 }
 
+export async function preloadVoiceModel(): Promise<void> {
+  await loadTranscriber(() => undefined);
+}
+
 export async function transcribeReading(
   recording: Blob,
   onProgress: (progress: VoiceProgress) => void,

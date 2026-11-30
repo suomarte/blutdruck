@@ -14,6 +14,7 @@ import {
   type FlowState,
 } from "./measurement-flow";
 import {
+  preloadVoiceModel,
   startVoiceRecording,
   transcribeReading,
   type VoiceProgress,
@@ -677,6 +678,10 @@ document.addEventListener("visibilitychange", () => {
 });
 
 render();
+
+void preloadVoiceModel().catch((error: unknown) => {
+  console.error("Lokales Sprachmodell konnte im Hintergrund nicht vorgeladen werden.", error);
+});
 
 if (flow.step === "rest" || flow.step === "break") {
   if (remainingSeconds(flow.timerEndsAt, Date.now()) <= 0) {

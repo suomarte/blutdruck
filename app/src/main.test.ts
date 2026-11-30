@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 const voiceMocks = vi.hoisted(() => ({
   cancel: vi.fn(),
+  preloadVoiceModel: vi.fn().mockResolvedValue(undefined),
   startVoiceRecording: vi.fn(),
   transcribeReading: vi.fn(),
 }));
@@ -15,6 +16,8 @@ beforeEach(() => {
   document.body.innerHTML = '<div id="app"></div>';
   window.localStorage.clear();
   voiceMocks.cancel.mockReset();
+  voiceMocks.preloadVoiceModel.mockReset();
+  voiceMocks.preloadVoiceModel.mockResolvedValue(undefined);
   voiceMocks.startVoiceRecording.mockReset();
   voiceMocks.transcribeReading.mockReset();
   voiceMocks.startVoiceRecording.mockResolvedValue({
@@ -46,6 +49,12 @@ it("shows the result after submitting the third measurement", async () => {
   expect(document.querySelector("h2")?.textContent).toBe("Ergebnis");
   expect(document.body.textContent).toContain("Mittelwert aus 2 und 3");
   expect(document.body.textContent).toContain("Ergebnis");
+});
+
+it("starts loading the voice model when the app opens", async () => {
+  await import("./main");
+
+  expect(voiceMocks.preloadVoiceModel).toHaveBeenCalledOnce();
 });
 
 it("saves settings before the next flow starts", async () => {

@@ -29,6 +29,7 @@ Die Anwendung stellt ein Web-App-Manifest mit `display: standalone` und eigenem 
 - Für jede Messung sind systolischer und diastolischer Wert erforderlich. Eingaben müssen vor dem Weitergehen gültig sein.
 - Akzeptiert werden ganze Zahlen von 0 bis 300 mmHg. Diese technische Eingabeprüfung stellt keine medizinische Bewertung dar.
 - Zusätzlich können die Werte über „Werte sprechen“ eingegeben werden. Die lokale Spracherkennung läuft im Browser; nach der einmaligen Modellbereitstellung werden Mikrofonaufnahme und Auswertung lokal verarbeitet. Die erkannten Werte werden nur in die Eingabefelder eingesetzt und müssen vor dem Übernehmen geprüft werden.
+- Das Sprachmodell wird direkt beim Öffnen der Anwendung im Hintergrund vorgeladen, damit beim ersten Start der Spracheingabe möglichst keine zusätzliche Wartezeit entsteht. Die Aufnahme beginnt weiterhin erst nach ausdrücklicher Nutzeraktion.
 - Wenn Browser, Gerät oder Mikrofon die Funktion nicht unterstützen, bleibt die manuelle Eingabe vollständig nutzbar.
 - Der Mittelwert wird getrennt für systolischen und diastolischen Wert aus den in der Konfiguration ausgewählten Messungen berechnet.
 - Die Mittelwerte werden auf ganze mmHg gerundet und ohne zusätzliche medizinische Bewertung angezeigt.
