@@ -62,6 +62,30 @@ h1 em, h2 em { color: #176b68; font-family: Georgia, serif; font-weight: 500; }
 .trust-grid div:first-child { padding-left: 0; border-left: 0; }
 .trust-grid strong { font-size: 0.9rem; }
 .trust-grid span { color: var(--muted); font-size: 0.82rem; }
+.install-section { display: grid; grid-template-columns: .85fr 1.15fr; gap: 110px; align-items: center; padding-top: 125px; padding-bottom: 125px; }
+.install-visual { position: relative; display: grid; place-items: center; min-height: 390px; }
+.install-visual::before { position: absolute; width: 300px; height: 300px; border-radius: 50%; background: var(--mint); content: ""; }
+.phone { position: relative; width: 184px; height: 350px; padding: 9px; border: 7px solid var(--ink); border-radius: 30px; background: var(--ink); box-shadow: 14px 18px 0 var(--mint-dark); transform: rotate(-6deg); }
+.phone-speaker { position: absolute; z-index: 1; top: 10px; left: 50%; width: 52px; height: 5px; border-radius: 99px; background: #52716e; transform: translateX(-50%); }
+.phone-screen { display: flex; height: 100%; flex-direction: column; overflow: hidden; border-radius: 18px; background: #f7fbfa; }
+.phone-status { display: flex; justify-content: space-between; padding: 15px 14px 0; color: var(--ink); font-size: .55rem; font-weight: 700; }
+.phone-wallpaper { display: grid; flex: 1; place-content: center; justify-items: center; gap: 8px; color: var(--ink); font-size: .65rem; font-weight: 700; }
+.phone-app-icon { width: 52px; height: 52px; overflow: hidden; border-radius: 14px; box-shadow: 0 5px 12px #173b3b20; }
+.phone-app-icon img { display: block; width: 100%; height: 100%; }
+.phone-dock { display: flex; justify-content: space-around; margin: 0 10px 15px; padding: 8px; border-radius: 13px; background: #dfeeea; }
+.phone-dock span { display: block; width: 22px; height: 22px; border-radius: 7px; background: #9dc9c0; }
+.phone-dock span:nth-child(2) { background: #d9a441; }
+.phone-dock span:nth-child(3) { background: #176b68; }
+.phone-home-indicator { position: absolute; bottom: 3px; left: 50%; width: 58px; height: 3px; border-radius: 99px; background: #708b87; transform: translateX(-50%); }
+.install-arrow { position: absolute; right: 24px; bottom: 41px; color: var(--coral); font-size: 2rem; transform: rotate(-17deg); }
+.install-copy h2 { max-width: 600px; margin: 0 0 20px; font-size: clamp(2.4rem, 4vw, 4.1rem); letter-spacing: -0.06em; line-height: 1.02; }
+.install-copy > p:not(.eyebrow):not(.install-note) { max-width: 530px; margin-bottom: 28px; color: var(--muted); font-size: 1.05rem; }
+.install-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.install-steps div { display: flex; gap: 11px; align-items: start; }
+.install-steps span { display: grid; flex: 0 0 25px; width: 25px; height: 25px; place-items: center; border-radius: 50%; color: #fff; background: var(--blue); font-size: .75rem; font-weight: 700; }
+.install-steps p { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+.install-steps strong { color: var(--ink); }
+.install-note { margin: 23px 0 0; color: var(--muted); font-size: .78rem; }
 .content-section { padding-top: 130px; padding-bottom: 130px; }
 .section-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 54px; }
 .section-heading h2, .privacy-section h2, .cta-panel h2 { margin: 0; font-size: clamp(2.4rem, 4vw, 4.1rem); letter-spacing: -0.06em; line-height: 1.02; }
@@ -101,6 +125,10 @@ h1 em, h2 em { color: #176b68; font-family: Georgia, serif; font-weight: 500; }
   .trust-grid div, .trust-grid div:first-child { padding-left: 0; border-left: 0; }
   .trust-grid div { flex-direction: row; gap: 10px; align-items: baseline; }
   .trust-grid span { margin-left: auto; }
+  .install-section { display: flex; flex-direction: column; gap: 28px; padding-top: 85px; padding-bottom: 85px; }
+  .install-visual { min-height: 350px; width: 100%; }
+  .install-copy h2 { font-size: clamp(2.4rem, 12vw, 4rem); }
+  .install-steps { grid-template-columns: 1fr; gap: 13px; }
   .content-section, .cta-section { padding-top: 85px; padding-bottom: 85px; }
   .section-heading { display: block; margin-bottom: 34px; }
   .steps-grid, .privacy-layout { grid-template-columns: 1fr; gap: 16px; }

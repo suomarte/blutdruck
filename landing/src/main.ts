@@ -11,6 +11,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
     </a>
     <nav aria-label="Hauptnavigation">
       <a href="#ablauf">So funktioniert es</a>
+      <a href="#installieren">Als App installieren</a>
       <a href="#datenschutz">Datenschutz</a>
       <a class="button button-small button-outline" href="${appUrl}">App öffnen</a>
     </nav>
@@ -44,6 +45,34 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
         <div><strong>Einfach</strong><span>Schritt für Schritt</span></div>
         <div><strong>Lokal</strong><span>Werte bleiben im Browser</span></div>
         <div><strong>Verständlich</strong><span>Ohne Fachsprache</span></div>
+      </div>
+    </section>
+
+    <section class="install-section section-shell" id="installieren">
+      <div class="install-visual" aria-hidden="true">
+        <div class="phone">
+          <div class="phone-speaker"></div>
+          <div class="phone-screen">
+            <div class="phone-status"><span>9:41</span><span>● ▰</span></div>
+            <div class="phone-wallpaper">
+              <div class="phone-app-icon"><img src="${appIconUrl}" alt="" /></div>
+              <span>Blutdruck</span>
+            </div>
+            <div class="phone-dock"><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div class="phone-home-indicator"></div>
+        </div>
+        <div class="install-arrow">↓</div>
+      </div>
+      <div class="install-copy">
+        <p class="eyebrow">Immer griffbereit</p>
+        <h2>Als App auf den <em>Home-Bildschirm.</em></h2>
+        <p>Du kannst Blutdruck direkt auf dem Smartphone ablegen und wie eine App öffnen – ohne App-Store, Konto oder zusätzliche Installation.</p>
+        <div class="install-steps">
+          <div><span>1</span><p><strong>iPhone</strong><br />Im Safari-Menü auf „Zum Home-Bildschirm“ tippen.</p></div>
+          <div><span>2</span><p><strong>Android</strong><br />Im Browsermenü „Installieren“ oder „Zum Startbildschirm“ wählen.</p></div>
+        </div>
+        <p class="install-note">Danach startet die Anwendung direkt mit ihrem eigenen Blutdruck-Icon.</p>
       </div>
     </section>
 
