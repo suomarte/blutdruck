@@ -1,7 +1,7 @@
 import "./style.css";
 
 const appUrl = "/blutdruck/app/";
-const appIconUrl = "./app-icon.png";
+const appIconUrl = "./app-icon.png?v=2";
 
 document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
   <header class="site-header">

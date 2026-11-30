@@ -406,6 +406,21 @@ async function toggleVoiceInput(): Promise<void> {
 }
 
 function layout(content: string): string {
+  const progress = [
+    ["instructions", "Vorbereitung"],
+    ["rest", "Ruhe"],
+    ["measurement", "Messung"],
+    ["result", "Ergebnis"],
+  ] as const;
+  const currentProgress = flow.step === "break" ? "measurement" : flow.step;
+  const currentIndex = progress.findIndex(([step]) => step === currentProgress);
+  const progressMarkup = showSettings
+    ? ""
+    : `<nav class="progress" aria-label="Messablauf">${progress.map(([step, label], index) => `
+        <span class="progress-step ${index === currentIndex ? "is-current" : ""} ${index < currentIndex ? "is-complete" : ""}">
+          <span class="progress-dot" aria-hidden="true">${index < currentIndex ? "✓" : index + 1}</span>
+          <span>${label}</span>
+        </span>`).join("")}</nav>`;
   return `
     <header class="site-header">
       <a class="brand" href="./" aria-label="Blutdruck – Startseite">
@@ -415,6 +430,7 @@ function layout(content: string): string {
     </header>
     <main id="main-content" tabindex="-1">
       <h1 class="sr-only">Blutdruckmessung</h1>
+      ${progressMarkup}
       ${flow.step !== "instructions" ? '<div class="page-actions"><button class="button button-quiet" data-action="reset">Neu starten</button></div>' : ""}
       ${content}
     </main>
@@ -425,6 +441,7 @@ function layout(content: string): string {
 function renderInstructions(): string {
   return `
     <section class="intro">
+      <p class="eyebrow">Ein ruhiger Ablauf</p>
       <h2>Vorbereitung für die Blutdruckmessung</h2>
       <p>Diese Anwendung begleitet dich bei drei manuellen Messungen mit deinem Oberarm-Blutdruckmessgerät. Die Anwendung stellt keine Diagnose und ersetzt keine ärztliche Beratung.</p>
       ${showInstallHint && isAppleMobileDevice() && !isStandalone() ? `
@@ -440,7 +457,7 @@ function renderInstructions(): string {
           </div>
         </details>
       ` : ""}
-      <div class="button-row">
+      <div class="action-bar action-bar-start">
         <button class="button button-primary" data-action="rest">Ruhephase vorbereiten</button>
         <button class="button button-quiet" data-action="settings" type="button">Einstellungen</button>
       </div>
@@ -511,12 +528,15 @@ function renderSettings(): string {
 function renderTimer(title: string, text: string): string {
   const seconds = remainingSeconds(flow.timerEndsAt, Date.now());
   return `
-    <section class="panel timer-panel">
+    <section class="panel timer-panel screen-panel">
+      <p class="eyebrow">${flow.step === "rest" ? "Schritt 2 von 4" : "Zwischen den Messungen"}</p>
       <h2>${title}</h2>
       <p>${text}</p>
       <div class="timer" role="timer" aria-live="off" aria-label="Verbleibende Zeit ${formatTime(seconds)}">${formatTime(seconds)}</div>
       <p class="timer-hint">Die Zeit läuft auch weiter, wenn dieser Tab nicht geöffnet ist.</p>
-      <button class="button button-quiet" data-action="skip-waiting" type="button">Wartephase überspringen</button>
+      <div class="action-bar">
+        <button class="button button-primary" data-action="skip-waiting" type="button">Wartephase überspringen</button>
+      </div>
     </section>
   `;
 }
@@ -546,7 +566,8 @@ function renderMeasurement(): string {
         ? "Erneut versuchen"
         : "Werte sprechen";
   return `
-    <section class="panel">
+    <section class="panel screen-panel measurement-panel">
+      <p class="eyebrow">Schritt 3 von 4</p>
       <h2>Messen ${flow.readingNumber} von ${flow.config.measurementCount}</h2>
       <p>Starte die Messung an deinem Gerät. Gib anschließend die angezeigten Werte ein. Während der Messung bitte nicht sprechen.</p>
       ${previous ? `<p class="muted">Die vorherige Messung wurde übernommen.</p>` : ""}
@@ -559,7 +580,7 @@ function renderMeasurement(): string {
             <input id="diastolic" name="diastolic" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="z. B. 80" value="${escapeHtml(measurementDraft.diastolic)}" ${voiceActive ? "disabled" : ""} required />
           </label>
         </div>
-        <div class="measurement-actions">
+        <div class="measurement-actions action-bar">
           <button class="button voice-button" data-action="voice-input" type="button" aria-label="${voiceButtonLabel}" title="${voiceButtonLabel}" ${voiceBusy ? "disabled" : ""}>
             <svg class="microphone-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false">
               <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z" />
@@ -584,9 +605,14 @@ function renderResult(): string {
   `).join("");
   const selectedReadings = flow.config.resultReadingNumbers.join(" und ");
   return `
-    <section class="panel">
+    <section class="panel screen-panel result-panel">
+      <p class="eyebrow">Schritt 4 von 4</p>
       <h2>Ergebnis</h2>
       <p>Hier siehst du die eingegebenen Werte.</p>
+      <div class="result-summary" aria-label="Durchschnittswerte">
+        <div><span>Systolisch</span><strong>${average(flow, "systolic")}</strong><small>mmHg</small></div>
+        <div><span>Diastolisch</span><strong>${average(flow, "diastolic")}</strong><small>mmHg</small></div>
+      </div>
       <div class="table-wrap">
         <table>
           <caption class="sr-only">Blutdruckwerte und Mittelwert</caption>
