@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --config app/vite.config.ts",
+    "dev": "node scripts/dev.mjs",
+    "dev:app": "vite --config app/vite.config.ts --host 0.0.0.0 --port 0",
+    "dev:landing": "vite --config landing/vite.config.ts --host 0.0.0.0 --port 0",
     "build:app": "tsc -p app/tsconfig.json && vite build --config app/vite.config.ts",
     "build:landing": "tsc -p landing/tsconfig.json && vite build --config landing/vite.config.ts",
     "build": "npm run build:app && npm run build:landing && mkdir -p dist && cp site/index.html dist/index.html",
